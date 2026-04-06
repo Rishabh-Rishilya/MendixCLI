@@ -1,0 +1,98 @@
+-- =============================================================================
+-- JSON Structure Examples
+-- =============================================================================
+
+create module JsonTest;
+
+-- List all JSON structures in the project
+SHOW JSON STRUCTURES;
+
+-- List JSON structures in a specific module
+SHOW JSON STRUCTURES IN JsonTest;
+
+
+-- Create a JSON structure from a JSON snippet (single-line)
+/**
+ * Simple json snippet example
+ */
+CREATE JSON STRUCTURE JsonTest.SimpleItem 
+folder 'json-snippets'
+SNIPPET '{"id": 1, "name": "John", "active": true}'
+;
+
+DROP JSON STRUCTURE JsonTest.SimpleItem;
+
+/**
+ * Simple json snippet example
+ */
+CREATE JSON STRUCTURE JsonTest.SimpleItem 
+folder 'json-snippets'
+SNIPPET '{"id": 1, "name": "John", "active": true}'
+;
+
+/**
+ * Create a JSON structure in a folder
+ */
+CREATE JSON STRUCTURE JsonTest.CustomerResponse FOLDER 'Resources' SNIPPET $${
+  "id": 1,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "active": true,
+  "addresses": [
+    {
+      "street": "123 Main St",
+      "city": "Springfield",
+      "zipCode": "62701"
+    }
+  ],
+  "tags": ["premium", "verified"]
+}$$;
+
+-- Describe a JSON structure (shows element tree + JSON snippet)
+DESCRIBE JSON STRUCTURE JsonTest.CustomerResponse;
+
+/**
+ * Create with a documentation comment
+ */
+CREATE JSON STRUCTURE JsonTest.ApiError
+  COMMENT 'Standard API error response'
+  SNIPPET $${"code": 400, "message": "Bad Request", "details": [{"field": "email", "error": "Invalid email format"}]}$$;
+
+/**
+ * Create with custom name mappings (matches Studio Pro's "Custom name" column)
+ */
+CREATE JSON STRUCTURE JsonTest.ExternalApi SNIPPET $${"kvkNummer": "68750110", "vestigingsnummer": "000037178598", "naam": "Acme Corp"}$$
+CUSTOM NAME MAP (
+  'kvkNummer' AS 'ChamberOfCommerceNumber',
+  'vestigingsnummer' AS 'BranchNumber',
+  'naam' AS 'CompanyName'
+);
+
+/**
+ * Edit (replace) an existing JSON structure with an updated schema
+ */
+CREATE OR REPLACE JSON STRUCTURE JsonTest.CustomerResponse SNIPPET $${
+  "id": 1,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "phone": "+1-555-0123",
+  "active": true,
+  "addresses": [
+    {
+      "street": "123 Main St",
+      "city": "Springfield",
+      "zipCode": "62701",
+      "country": "US"
+    }
+  ],
+  "tags": ["premium", "verified"]
+}$$;
+
+-- Delete JSON structures
+--DROP JSON STRUCTURE JsonTest.SimpleItem;
+
+--DROP JSON STRUCTURE JsonTest.ApiError;
+
+--DROP JSON STRUCTURE JsonTest.ExternalApi;
+
+--DROP JSON STRUCTURE JsonTest.CustomerResponse;
